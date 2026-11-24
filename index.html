@@ -62,9 +62,24 @@
         </div>
       </div>
     </div>
+    <!-- Relatórios -->
+    <div class="card my-4">
+      <div class="card-header">Relatórios</div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" id="relAprovados" class="btn btn-outline-success">Alunos aprovados</button>
+          <button type="button" id="relMediaNotas" class="btn btn-outline-primary">Média das notas</button>
+          <button type="button" id="relMediaIdades" class="btn btn-outline-primary">Média das idades</button>
+          <button type="button" id="relAlfabetica" class="btn btn-outline-secondary">Nomes em ordem alfabética</button>
+          <button type="button" id="relPorCurso" class="btn btn-outline-secondary">Alunos por curso</button>
+        </div>
+        <div id="resultadoRelatorio" class="border rounded p-3 bg-white">Escolha um relatório.</div>
+      </div>
+    </div>
   </main>
 
   <script src="js/Aluno.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/relatorios.js"></script>
 </body>
 </html>
