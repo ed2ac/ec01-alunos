@@ -12,6 +12,6 @@ class Aluno {
   }
 
   toString() {
-    return `${this.nome} (${this.idade} anos) - ${this.curso} - nota ${this.notaFinal}`;
+    return `${this.nome} (${this.idade} anos) - ${this.curso} - nota ${String(this.notaFinal).replace(".", ",")}`;
   }
 }

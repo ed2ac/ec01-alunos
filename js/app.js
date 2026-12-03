@@ -13,23 +13,49 @@ const adicionarAluno = (aluno) => alunos.push(aluno);
 const atualizarAluno = (indice, aluno) => { alunos[indice] = aluno; };
 const removerAluno = (indice) => { alunos = alunos.filter((_, i) => i !== indice); };
 
+// Converte a nota digitada ("8,5" ou "8.5") em número; NaN se não for um número.
+const lerNota = (texto) => {
+  const t = texto.trim();
+  return /^\d+([.,]\d{1,2})?$/.test(t) ? Number(t.replace(",", ".")) : NaN;
+};
+
 const lerFormulario = () => new Aluno(
   document.getElementById("nome").value.trim(),
   Number(document.getElementById("idade").value),
   document.getElementById("curso").value,
-  Number(document.getElementById("nota").value)
+  lerNota(document.getElementById("nota").value)
 );
+
+// Confere os dados e devolve um objeto { campo: mensagem } com os problemas encontrados
+const validar = (aluno) => {
+  const erros = {};
+  if (!aluno.nome) erros.nome = "Informe o nome.";
+  if (!document.getElementById("idade").value) erros.idade = "Informe a idade.";
+  else if (!Number.isInteger(aluno.idade) || aluno.idade < 1) erros.idade = "A idade deve ser um número inteiro maior que zero.";
+  if (!aluno.curso) erros.curso = "Selecione o curso.";
+  if (Number.isNaN(aluno.notaFinal) || aluno.notaFinal > 10) erros.nota = "Informe uma nota de 0 a 10, por exemplo 8,5.";
+  return erros;
+};
+
+// Marca em vermelho os campos com erro e mostra a mensagem embaixo de cada um
+const mostrarErros = (erros) => {
+  ["nome", "idade", "curso", "nota"].forEach((campo) => {
+    document.getElementById(campo).classList.toggle("is-invalid", Boolean(erros[campo]));
+    document.getElementById(`erro-${campo}`).textContent = erros[campo] || "";
+  });
+};
 
 const preencherFormulario = (aluno) => {
   document.getElementById("nome").value = aluno.nome;
   document.getElementById("idade").value = aluno.idade;
   document.getElementById("curso").value = aluno.curso;
-  document.getElementById("nota").value = aluno.notaFinal;
+  document.getElementById("nota").value = String(aluno.notaFinal).replace(".", ",");
 };
 
 const voltarParaCadastro = () => {
   indiceEditando = null;
   form.reset();
+  mostrarErros({});
   btnSalvar.textContent = "Cadastrar";
   tituloForm.textContent = "Cadastrar aluno";
   btnCancelar.classList.add("d-none");
@@ -45,7 +71,7 @@ const renderizarTabela = () => {
     const linha = document.createElement("tr");
     linha.innerHTML = `
       <td>${aluno.nome}</td><td>${aluno.idade}</td><td>${aluno.curso}</td>
-      <td>${aluno.notaFinal}</td><td>${situacao}</td>
+      <td>${String(aluno.notaFinal).replace(".", ",")}</td><td>${situacao}</td>
       <td>
         <button class="btn btn-sm btn-warning btn-editar">Editar</button>
         <button class="btn btn-sm btn-danger btn-excluir">Excluir</button>
@@ -76,6 +102,12 @@ const renderizarTabela = () => {
 form.addEventListener("submit", function (evento) {
   evento.preventDefault();               // não recarrega a página
   const aluno = lerFormulario();
+  const erros = validar(aluno);
+  mostrarErros(erros);
+  if (Object.keys(erros).length > 0) {
+    alert("Corrija os campos destacados em vermelho.");
+    return;
+  }
   if (indiceEditando === null) {
     adicionarAluno(aluno);
     console.log("Aluno cadastrado:", aluno.toString());
